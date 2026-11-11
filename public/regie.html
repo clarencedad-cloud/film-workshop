@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regie – Film-Workshop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="regie">
+    <aside class="spalte">
+      <div>
+        <div id="titel" data-act="titel" title="Klicken zum Umbenennen"></div>
+        <div class="leise" id="leute"></div>
+      </div>
+      <div>
+        <h2>Ablauf</h2>
+        <div id="schritte"></div>
+      </div>
+      <div>
+        <div class="qr" data-act="qr" title="Groß zeigen"><img src="/api/qr.svg" alt="QR-Code zum Mitmachen"></div>
+        <div id="url" class="leise"></div>
+      </div>
+      <button class="still klein" data-act="reset">Neuen Film beginnen</button>
+    </aside>
+
+    <main class="spalte">
+      <section id="buehne"></section>
+
+      <section id="werkbank">
+        <h2>Nächste Frage</h2>
+        <div class="reihe">
+          <input id="wunsch" placeholder="Wunsch an Claude (optional), z. B. „die Gruppe will etwas Lustiges“">
+          <button class="haupt" data-act="vorschlag">Claude: Was kommt als Nächstes?</button>
+        </div>
+        <div id="tipp"></div>
+        <input id="frage" placeholder="Frage an die Gruppe">
+        <div class="reihe">
+          <div class="schalter" id="art">
+            <button data-act="art" data-art="abstimmung" class="an">Abstimmung</button>
+            <button data-act="art" data-art="ideen">Ideen sammeln</button>
+          </div>
+          <span class="leise" id="artinfo" style="align-self:center"></span>
+        </div>
+        <div id="optionen">
+          <input placeholder="Antwort 1"><input placeholder="Antwort 2">
+          <input placeholder="Antwort 3"><input placeholder="Antwort 4">
+        </div>
+        <div class="reihe">
+          <button class="haupt" data-act="start">Auf die Handys schicken</button>
+          <span id="meldung" class="fehler" style="align-self:center"></span>
+        </div>
+      </section>
+    </main>
+
+    <aside class="spalte">
+      <section>
+        <h2>Film-Bibel <button class="still klein" data-act="bibelkopie">kopieren</button></h2>
+        <div id="bibel" class="stapel"></div>
+        <div class="zwei" style="margin-top:8px">
+          <input id="mfrage" placeholder="Thema">
+          <input id="mantwort" placeholder="Festlegung">
+          <button data-act="manuell" title="Von Hand eintragen">+</button>
+        </div>
+      </section>
+      <section>
+        <h2>Prompts</h2>
+        <button data-act="prompts" style="width:100%">Claude: Prompts für diesen Schritt</button>
+        <div id="prompts" class="stapel" style="margin-top:8px"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="schleier" id="qrgross" hidden data-act="qrzu">
+    <div>
+      <div class="gross"><img src="/api/qr.svg" alt="QR-Code"></div>
+      <p id="urlgross"></p>
+    </div>
+  </div>
+
+  <div class="schleier" id="pinbox" hidden>
+    <form id="pinform">
+      <h3>Regie-PIN</h3>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" autofocus>
+      <button class="haupt">Öffnen</button>
+      <span id="pinfehler" class="fehler"></span>
+    </form>
+  </div>
+
+  <script src="regie.js"></script>
+</body>
+</html>
