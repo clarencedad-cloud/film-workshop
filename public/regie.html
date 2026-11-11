@@ -27,30 +27,38 @@
     <main class="spalte">
       <section id="buehne"></section>
 
-      <section id="werkbank">
-        <h2>Nächste Frage</h2>
+      <section id="leiste">
         <div class="reihe">
-          <input id="wunsch" placeholder="Wunsch an Claude (optional), z. B. „die Gruppe will etwas Lustiges“">
-          <button class="haupt" data-act="vorschlag">Claude: Was kommt als Nächstes?</button>
-        </div>
-        <div id="tipp"></div>
-        <input id="frage" placeholder="Frage an die Gruppe">
-        <div class="reihe">
-          <div class="schalter" id="art">
-            <button data-act="art" data-art="abstimmung" class="an">Abstimmung</button>
-            <button data-act="art" data-art="ideen">Ideen sammeln</button>
-          </div>
-          <span class="leise" id="artinfo" style="align-self:center"></span>
-        </div>
-        <div id="optionen">
-          <input placeholder="Antwort 1"><input placeholder="Antwort 2">
-          <input placeholder="Antwort 3"><input placeholder="Antwort 4">
+          <input id="frei" placeholder="Eigene Antwort oder Wunsch an Claude – sprechen oder tippen">
+          <button data-act="eigen" title="Legt den Text als Antwort auf die aktuelle Frage fest">Als Antwort übernehmen</button>
+          <button data-act="vorschlag" title="Claude stellt eine andere Frage und beachtet dabei den Text">Claude: andere Frage</button>
         </div>
         <div class="reihe">
-          <button class="haupt" data-act="start">Auf die Handys schicken</button>
-          <span id="meldung" class="fehler" style="align-self:center"></span>
+          <label class="leise"><input type="checkbox" id="fuehrung"> Claude führt: nach jeder Entscheidung kommt von selbst die nächste Frage</label>
+          <span id="meldung" class="fehler"></span>
         </div>
       </section>
+
+      <details id="werkbank">
+        <summary>Eigene Frage von Hand stellen</summary>
+        <div class="werk">
+          <input id="frage" placeholder="Frage an die Gruppe">
+          <div class="reihe">
+            <div class="schalter" id="art">
+              <button data-act="art" data-art="abstimmung" class="an">Abstimmung</button>
+              <button data-act="art" data-art="ideen">Ideen sammeln</button>
+            </div>
+            <span class="leise" id="artinfo"></span>
+          </div>
+          <div id="optionen">
+            <input placeholder="Antwort 1"><input placeholder="Antwort 2">
+            <input placeholder="Antwort 3"><input placeholder="Antwort 4">
+          </div>
+          <div class="reihe">
+            <button class="haupt" data-act="start">Auf die Handys schicken</button>
+          </div>
+        </div>
+      </details>
     </main>
 
     <aside class="spalte">
