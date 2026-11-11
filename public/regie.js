@@ -12,7 +12,8 @@ function set(sel, html) {
 }
 
 async function api(pfad, body) {
-  const res = await fetch(`/api/regie/${pfad}`, {
+  const res = await fetch(`/api/regie/${pfad}${body ? '' : `?t=${Date.now()}`}`, {
+    cache: 'no-store',
     method: body ? 'POST' : 'GET',
     headers: { 'x-regie-pin': pin, ...(body ? { 'content-type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,

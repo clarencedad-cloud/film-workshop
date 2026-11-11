@@ -45,7 +45,7 @@ function zeichne() {
 
 async function lade() {
   try {
-    const res = await fetch(`/api/state?c=${id}`, { cache: 'no-store' });
+    const res = await fetch(`/api/state?c=${id}&t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) { S = await res.json(); zeichne(); }
   } catch { /* Netz kurz weg – nächster Versuch folgt */ }
 }

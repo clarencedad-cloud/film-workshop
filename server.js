@@ -141,6 +141,13 @@ ${bisher || '(noch nichts)'}`;
 // ---------- Server ----------
 
 const app = Fastify({ trustProxy: true, bodyLimit: 64 * 1024 });
+// SiteGround legt Antworten sonst in den nginx-Cache: die Handys sähen einen alten Stand
+// und die Regie-Daten kämen ohne PIN aus dem Cache.
+app.addHook('onSend', async (req, reply) => {
+  if (!req.url.startsWith('/api/')) return;
+  reply.header('cache-control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+  reply.header('x-cache-enabled', 'False');
+});
 await app.register(fastifyStatic, { root: join(DIR, 'public') });
 app.get('/regie', (req, reply) => reply.sendFile('regie.html'));
 
