@@ -52,28 +52,48 @@ function zeichne() {
   set('#leute', `${S.teilnehmer} Handys verbunden`);
   set('#url', h(S.url.replace(/^https?:\/\//, '')));
   set('#urlgross', h(S.url.replace(/^https?:\/\//, '')));
-  set('#schritte', S.schritte.map((s, i) => `<button data-act="schritt" data-n="${i}" class="${i === S.schritt ? 'an' : i < S.schritt ? 'alt' : ''}"><span>${i + 1}</span>${h(s.name)}</button>`).join(''));
+  set('#schritte', S.schritte.map((s, i) => `<button data-act="schritt" data-n="${i}" class="${i === S.schritt ? 'an' : i < S.schritt ? 'alt' : ''}"><span>${i + 1}</span>${h(s.name)}<small>${s.soll}</small></button>`).join(''));
 
-  const kopf = `<p class="ziel"><b>Schritt ${S.schritt + 1}: ${h(schritt.name)}</b> – ${h(schritt.ziel)}</p>`;
+  const st = S.stand;
+  const jetzt = uhr();
+  const kopf = `<p class="ziel"><b>Schritt ${S.schritt + 1}: ${h(schritt.name)}</b> – ${h(schritt.ziel)}</p>
+    <p class="stand"><span>${st.fertig ? `Alle ${st.gesamt} Entscheidungen getroffen ✓` : `Entscheidung ${Math.min(st.gefuellt + 1, st.gesamt)} von ${st.gesamt}`}</span>
+    <span class="${jetzt > schritt.soll ? 'ueber' : ''}">Soll-Ende ${schritt.soll} · jetzt ${jetzt}</span></p>`;
   const e = S.entscheidungen.at(-1);
-  const letzte = e ? `<p class="ergebnis">✓ ${h(e.frage)} → <b>${h(e.antwort)}</b></p>` : '';
+  const letzte = e ? `<p class="ergebnis">✓ ${h(e.frage)} → <b>${h(e.antwort.split('\n')[0])}${e.antwort.includes('\n') ? ' …' : ''}</b></p>` : '';
   const naechster = S.schritte[S.schritt + 1];
+  const promptKnopf = '<button data-act="prompts">Claude: Prompts für diesen Schritt</button>';
+  // Der Schritt ist abgeschlossen, sobald alle Pflicht-Entscheidungen stehen
+  const fertig = st.fertig ? `<div class="fuss" style="margin:0 0 16px">${naechster ? `<button class="haupt" data-act="weiter">Weiter zu Schritt ${S.schritt + 2}: ${h(naechster.name)}</button>` : ''}
+    ${promptKnopf}${st.naechster ? '<span class="leise">oder noch klären:</span>' : ''}</div>` : '';
   let b;
   if (!r?.offen && laedt) {
-    b = `${kopf}${letzte}<h1 class="leise">Claude überlegt die nächste Frage …</h1>`;
+    b = `${kopf}${letzte}<h1 class="leise">Claude überlegt …</h1>`;
   } else if (!r?.offen && vor) {
-    b = `${kopf}${letzte}<div class="tipp">${h(vor.hinweis)}</div>
-      ${vor.schritt_fertig ? `<div class="fuss" style="margin:0 0 16px">${naechster ? `<button class="haupt" data-act="weiter">Weiter zu Schritt ${S.schritt + 2}: ${h(naechster.name)}</button>` : ''}
-        <button data-act="prompts">Claude: Prompts für diesen Schritt</button><span class="leise">oder noch diese Frage klären:</span></div>` : ''}
-      <h1>${h(vor.frage)}</h1>
-      ${vor.art === 'abstimmung'
-        ? `<div class="wahl">${vor.optionen.map((o, i) => `<button data-act="direkt" data-i="${i}" title="Ohne Abstimmung übernehmen">${h(o)}</button>`).join('')}</div>`
-        : '<p class="leise" style="margin-top:8px">Die Gruppe tippt freie Vorschläge, Claude bündelt sie danach.</p>'}
-      <div class="fuss"><span class="leise">${vor.art === 'abstimmung' ? 'Antwort anklicken übernimmt sie ohne Abstimmung' : ''}</span><span class="platz"></span>
-      <button data-act="bearbeiten">Bearbeiten</button><button data-act="vorschlag">Andere Frage</button><button class="haupt" data-act="senden">Auf die Handys schicken</button></div>`;
+    const marke = `<p class="leise slot">${h(vor.titel || '')}${vor.pflicht === false ? ' (optional)' : ''}${vor.art === 'leiter' ? ' · entscheidet der Workshopleiter' : ''}</p>`;
+    const kopfteil = `${kopf}${letzte}${vor.hinweis ? `<div class="tipp">${h(vor.hinweis)}</div>` : ''}${fertig}${marke}`;
+    if (vor.entwurf) {
+      b = `${kopfteil}<ol class="zeilen">${vor.zeilen.map((z) => `<li>${h(z.replace(/^Shot \d+\s*[–-]\s*/, ''))}</li>`).join('')}</ol>
+        <div class="fuss"><span class="leise">Korrektur unten einsprechen, dann „Neu schreiben“</span><span class="platz"></span>
+        <button data-act="vorschlag">Neu schreiben</button><button class="haupt" data-act="uebernehmen">Übernehmen</button></div>`;
+    } else {
+      const wahl = vor.art === 'ideen'
+        ? '<p class="leise" style="margin-top:8px">Die Gruppe tippt freie Vorschläge, Claude bündelt sie danach.</p>'
+        : `<div class="wahl">${vor.optionen.map((o, i) => `<button data-act="direkt" data-i="${i}" title="Ohne Abstimmung übernehmen">${h(o)}</button>`).join('')}</div>`;
+      b = `${kopfteil}<h1>${h(vor.frage)}</h1>${wahl}
+        <div class="fuss"><span class="leise">${vor.art === 'abstimmung' ? 'Antwort anklicken übernimmt sie ohne Abstimmung' : vor.art === 'leiter' ? 'Antwort anklicken oder unten einsprechen' : ''}</span><span class="platz"></span>
+        ${vor.neuerPrompt ? `<button data-act="korrektur">Claude: neuer Prompt für Shot ${vor.neuerPrompt.shot}</button>` : vor.prompts ? promptKnopf : ''}
+        ${vor.pflicht === false ? '<button data-act="ueberspringen">Überspringen</button>' : ''}
+        ${vor.art === 'leiter' ? '' : '<button data-act="bearbeiten">Bearbeiten</button>'}
+        ${vor.fest ? '' : '<button data-act="vorschlag">Andere Antworten</button>'}
+        ${vor.art === 'leiter' ? '' : '<button class="haupt" data-act="senden">Auf die Handys schicken</button>'}</div>`;
+    }
+  } else if (!r?.offen && !st.naechster) {
+    b = `${kopf}${letzte}<h1>Schritt ${S.schritt + 1} ist vollständig.</h1>
+      <div class="tipp" style="margin-top:14px">Jetzt die Prompts für diesen Schritt erzeugen und die Bilder oder Clips generieren. Danach weiter.</div>${fertig}`;
   } else if (!r?.offen) {
-    b = `${kopf}${letzte}${vorFehler ? `<p class="fehler">${h(vorFehler)}</p>` : ''}<h1>Bereit.</h1>
-      <div class="fuss">${S.ki ? '<button class="haupt" data-act="vorschlag">Claude: nächste Frage</button>' : '<span class="leise">Ohne Claude-Schlüssel: Fragen unten von Hand stellen.</span>'}</div>`;
+    b = `${kopf}${letzte}${vorFehler ? `<p class="fehler">${h(vorFehler)}</p>` : ''}${fertig}<h1>Bereit.</h1>
+      <div class="fuss"><button class="haupt" data-act="vorschlag">Nächste Frage</button></div>`;
   } else if (r.offen && r.art === 'abstimmung') {
     b = `${kopf}<h1>${h(r.frage)}</h1>${balken(r)}
       <div class="fuss"><span class="leise">${r.stimmen} von ${S.teilnehmer} haben abgestimmt</span><span class="platz"></span>
@@ -94,21 +114,26 @@ function zeichne() {
 
 async function lade() {
   if (!pin) { $('#pinbox').hidden = false; return; }
-  try { S = await api('state'); $('#pinbox').hidden = true; zeichne(); } catch { return; /* PIN-Abfrage oder Netz */ }
-  // Claude führt: sobald nichts läuft und kein Vorschlag da ist, die nächste Frage holen
-  if (fuehrung && S.ki && !S.runde?.offen && !vor && !laedt && !vorFehler) holeVorschlag('');
+  try { S = await api('state'); $('#pinbox').hidden = true; } catch { return; /* PIN-Abfrage oder Netz */ }
+  // Ein Vorschlag gilt nur für den Slot, der gerade an der Reihe ist
+  if (vor && !vor.frei && vor.slot !== S.stand.naechster?.id) vor = null;
+  zeichne();
+  // Geführter Ablauf: sobald nichts läuft und kein Vorschlag da ist, die nächste Frage holen
+  if (fuehrung && S.stand.naechster && !S.runde?.offen && !vor && !laedt && !vorFehler) holeVorschlag('');
 }
 
-async function holeVorschlag(wunsch) {
+async function holeVorschlag(wunsch, vorher = []) {
   if (laedt) return;
   laedt = true; vorFehler = ''; vor = null;
   zeichne();
-  try { vor = await api('vorschlag', { wunsch }); } catch (e) { vorFehler = e.message === 'PIN' ? '' : e.message; }
+  try { vor = await api('vorschlag', { wunsch, alt: vorher }); } catch (e) { vorFehler = e.message === 'PIN' ? '' : e.message; }
   laedt = false;
   zeichne();
 }
 
 const verwirf = () => { vor = null; vorFehler = ''; };
+const uhr = () => new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+let werkSlot = null; // Slot einer Frage, die über „Bearbeiten“ in die Werkbank gewandert ist
 
 // ---------- Einsprechen ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -173,29 +198,32 @@ const aktionen = {
   reset: async () => { if (confirm('Wirklich alles löschen und einen neuen Film beginnen?')) { await api('reset', {}); fuelle(); verwirf(); } },
   art: (el) => setzeArt(el.dataset.art),
   mik: (el) => sprich(el),
-  // Andere Frage: die aktuelle nicht wiederholen, den gesprochenen oder getippten Wunsch beachten
+  // Neu formulieren: derselbe Slot, andere Antworten; ein gesprochener Wunsch wird beachtet
   vorschlag: () => {
-    const teile = [];
-    if (vor) teile.push(`Stelle nicht noch einmal die Frage „${vor.frage}“, sondern eine andere.`);
-    if ($('#frei').value.trim()) teile.push($('#frei').value.trim());
+    const vorher = vor?.zeilen ?? vor?.optionen ?? [];
+    const wunsch = $('#frei').value.trim();
     $('#frei').value = '';
-    holeVorschlag(teile.join(' '));
+    holeVorschlag(wunsch, vorher);
   },
-  senden: async () => { await api('runde', { art: vor.art, frage: vor.frage, optionen: vor.optionen }); verwirf(); },
-  direkt: async (el) => { await api('entscheidung', { frage: vor.frage, antwort: vor.optionen[Number(el.dataset.i)] }); verwirf(); },
-  bearbeiten: () => { fuelle(vor.frage, vor.optionen, vor.art); $('#werkbank').open = true; $('#frage').focus(); },
+  senden: async () => { await api('runde', { art: vor.art, frage: vor.frage, optionen: vor.optionen, slot: vor.slot }); verwirf(); },
+  direkt: async (el) => { await api('entscheidung', { frage: vor.frage, antwort: vor.optionen[Number(el.dataset.i)], slot: vor.slot }); verwirf(); },
+  uebernehmen: async () => { await api('entscheidung', { frage: vor.titel, zeilen: vor.zeilen, slot: vor.slot }); verwirf(); },
+  ueberspringen: async () => { await api('ueberspringen', { slot: vor.slot }); verwirf(); },
+  korrektur: (el) => mitClaude(el, () => api('prompts', { korrektur: vor.neuerPrompt })),
+  bearbeiten: () => { werkSlot = vor.slot; fuelle(vor.frage, vor.optionen, vor.art); $('#werkbank').open = true; $('#frage').focus(); },
   // Eigene Antwort (gesprochen oder getippt) entscheidet die laufende oder vorgeschlagene Frage
   eigen: async () => {
     const text = $('#frei').value.trim();
     if (!text) throw new Error('Erst eine Antwort einsprechen oder eintippen.');
     if (S.runde?.offen) await api('schliessen', { antwort: text });
-    else await api('entscheidung', { frage: vor?.frage || 'Festlegung', antwort: text });
+    else await api('entscheidung', { frage: vor?.frage || vor?.titel || 'Festlegung', antwort: text, slot: vor?.slot });
     $('#frei').value = '';
     verwirf();
   },
   start: async () => {
     const optionen = [...document.querySelectorAll('#optionen input')].map((f) => f.value);
-    await api('runde', { art, frage: $('#frage').value, optionen });
+    await api('runde', { art, frage: $('#frage').value, optionen, slot: werkSlot === S.stand.naechster?.id ? werkSlot : undefined });
+    werkSlot = null;
     fuelle(); verwirf();
     $('#werkbank').open = false;
   },
@@ -205,10 +233,12 @@ const aktionen = {
   idee: (el) => api('schliessen', { antwort: el.dataset.text }),
   buendeln: (el) => mitClaude(el, async () => {
     const v = await api('buendeln', {});
-    const frage = S.runde.frage;
+    const { frage, slot } = S.runde;
+    const n = S.stand.naechster;
     await api('schliessen', { verwerfen: true });
     vorFehler = '';
-    vor = { hinweis: 'Claude hat die Ideen der Gruppe gebündelt. Jetzt darüber abstimmen lassen.', art: 'abstimmung', frage, optionen: v.optionen, schritt_fertig: false };
+    vor = { hinweis: 'Claude hat die Ideen der Gruppe gebündelt. Jetzt darüber abstimmen lassen.', art: 'abstimmung', frage, optionen: v.optionen,
+      slot, frei: !slot, titel: slot && slot === n?.id ? n.titel : '', pflicht: slot && slot === n?.id ? n.pflicht : true };
   }),
   manuell: async () => {
     await api('entscheidung', { frage: $('#mfrage').value, antwort: $('#mantwort').value });

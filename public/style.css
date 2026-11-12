@@ -113,3 +113,12 @@ input[type=checkbox] { width: auto; accent-color: var(--akzent); }
   .regie { grid-template-columns: 1fr; height: auto; }
   .regie > * { overflow: visible; }
 }
+
+/* Slots: Fortschritt, Soll-Zeit, Entwürfe */
+.stand { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--leise); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.stand .ueber { color: var(--schlecht); font-weight: 700; }
+.slot { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; margin-bottom: 4px; }
+#schritte button small { margin-left: auto; color: var(--leise); font-variant-numeric: tabular-nums; }
+#schritte button.an small { color: inherit; }
+.zeilen { margin: 8px 0 0; padding-left: 1.6em; display: grid; gap: 8px; font-size: 1.1rem; }
+.eintrag div { white-space: pre-line; }
