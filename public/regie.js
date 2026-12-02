@@ -48,7 +48,7 @@ function balken(r) {
 function zeichne() {
   const r = S.runde;
   const schritt = S.schritte[S.schritt];
-  set('#titel', `🎬 ${h(S.titel)}`);
+  set('#titel', h(S.titel));
   set('#leute', `${S.teilnehmer} Handys verbunden`);
   set('#url', h(S.url.replace(/^https?:\/\//, '')));
   set('#urlgross', h(S.url.replace(/^https?:\/\//, '')));

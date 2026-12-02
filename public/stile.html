@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bildstile – Film-Workshop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="seite">
+  <header class="kopf">
+    <div class="wrap">
+      <span class="logo">Film-Workshop</span>
+      <a class="btn klein" href="/">Zur Abstimmung →</a>
+    </div>
+  </header>
+
+  <div class="held">
+    <div class="wrap">
+      <div class="glas">
+        <div class="badge"><i></i>BILDSTILE IN DER KI</div>
+        <h1>Warum ein Stil nicht von selbst <span>bleibt</span></h1>
+        <p class="lead">Jeder Stil lässt sich mit KI erzeugen. Aber nicht jedes Modell beherrscht jeden Stil gleich gut, und kein Modell merkt sich den Stil von einem Bild zum nächsten. Diese Seite erklärt, woran das liegt und wie wir im Workshop damit umgehen.</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Grundlage</div>
+      <h2>Was ein Stil für ein KI-Modell ist</h2>
+      <p>Ein Bildmodell hat aus sehr vielen Bildern mit Beschreibungen gelernt, welche Formen, Farben und Oberflächen zu welchen Wörtern gehören. „Aquarell“, „Zeichentrick“ oder „Stop-Motion“ sind für das Modell keine Regeln, sondern Muster, die es in seinen Trainingsbildern gesehen hat.</p>
+      <p>Ein Stil gelingt deshalb so gut, wie er im Training vorkam. Was das Modell oft und in guter Qualität gesehen hat, trifft es sicher. Was selten vorkam, trifft es ungefähr, oder es mischt den Stil mit dem, was es am besten kann.</p>
+      <p>Stile lassen sich auch selbst erzeugen: mit einer genauen Beschreibung, mit Referenzbildern oder mit einem eigens nachtrainierten Zusatzmodell. Wie gut das Ergebnis wird, hängt aber immer vom Modell ab, auf dem man aufbaut.</p>
+    </div>
+  </section>
+
+  <section class="getoent">
+    <div class="wrap">
+      <div class="eyebrow">Modelle im Vergleich</div>
+      <h2>Nicht jedes Modell kann jeden Stil</h2>
+      <p>Die Stärken eines Modells folgen aus seinen Trainingsdaten. Grob gibt es drei Gruppen.</p>
+      <div class="raster">
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <span class="tag">FOTOREALISMUS</span>
+          <h3>Allgemeine Modelle</h3>
+          <p>Die großen Bild- und Videomodelle sind überwiegend mit Fotos und Filmmaterial trainiert. Fotorealismus ist ihre sichere Seite. Stilisierte Bilder können sie auch, kehren aber gern zum Foto zurück, sobald der Stil im Prompt fehlt.</p>
+        </div>
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M12 19l7-7 3 3-7 7z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><circle cx="11" cy="11" r="2"/></svg></div>
+          <span class="tag">MANGA, ANIME, ILLUSTRATION</span>
+          <h3>Spezialmodelle</h3>
+          <p>Es gibt Modelle, die gezielt mit Manga, Anime oder Illustrationen trainiert wurden. In ihrem Stil sind sie sehr treffsicher und halten ihn zuverlässig. Dafür sind sie außerhalb davon schwach: Ein Anime-Modell liefert kein glaubwürdiges Foto.</p>
+        </div>
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+          <span class="tag">EIGENER STIL</span>
+          <h3>Nachtrainierte Stile</h3>
+          <p>Mit einem kleinen Zusatzmodell, einem sogenannten LoRA, lässt sich ein allgemeines Modell auf einen bestimmten Stil festlegen. Das hält den Stil sehr stabil, braucht aber Beispielbilder und Trainingszeit. Für einen Tagesworkshop ist das zu aufwendig.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Das typische Problem</div>
+      <h2>Der Rückfall in den Fotorealismus</h2>
+      <p>Ein Modell kennt nur den Prompt, den es gerade bekommt. Es weiß nicht, wie das vorige Bild aussah. Steht der Stil im dritten Prompt nicht mehr drin, entscheidet das Modell selbst, und ein fotolastig trainiertes Modell entscheidet sich für ein Foto.</p>
+      <p>So entsteht der häufigste Fehler in KI-Filmen: Shot 1 ist Zeichentrick, Shot 4 sieht plötzlich aus wie ein Realfilm. Dasselbe passiert in abgeschwächter Form mit Farben, Licht und Strichstärke.</p>
+      <p>Bei Videomodellen kommt hinzu, dass sie Bewegung fast nur aus echtem Filmmaterial gelernt haben. Ein gezeichneter Stil hält im ersten Bild und wird über die Sekunden oft weicher, plastischer und fotoähnlicher.</p>
+    </div>
+  </section>
+
+  <section class="dunkel">
+    <div class="wrap">
+      <div class="eyebrow">So halten wir den Stil</div>
+      <h2>Fünf Regeln für einen durchgehenden Look</h2>
+      <ol>
+        <li><b>Den Stil in jedem Prompt wiederholen.</b> Wir schreiben den Stil einmal als festen Satz, den Look-Satz, und setzen ihn wörtlich in jeden Bild- und Videoprompt. Nicht umformulieren: Schon ein anderes Wort verschiebt das Ergebnis.</li>
+        <li><b>Mit dem Bild beginnen, nicht mit dem Video.</b> Jeder Shot startet von einem Standbild im richtigen Stil, dem First Frame. Das Videomodell übernimmt den Look aus dem Bild und muss ihn nicht aus dem Text erraten.</li>
+        <li><b>Referenzbilder verwenden.</b> Character Sheets und Schauplatzbilder legen fest, wie Figuren und Orte aussehen. Sie wirken stärker als jede Beschreibung.</li>
+        <li><b>Beim selben Modell bleiben.</b> Jedes Modell versteht „Zeichentrick“ etwas anders. Ein Wechsel mitten im Film ist fast immer sichtbar.</li>
+        <li><b>Den Stil passend zum Modell wählen.</b> Ein Stil, den das Modell gut kennt, kostet wenige Versuche. Ein seltener Stil kostet viele.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="getoent">
+    <div class="wrap">
+      <div class="eyebrow">Im Workshop</div>
+      <h2>Welche Stile wir heute anbieten</h2>
+      <p>In Schritt 1 wählt die Gruppe den Bildstil, in Schritt 6 legen wir Farbwelt, Licht und Kameralook fest. Daraus entsteht der Look-Satz für alle weiteren Prompts.</p>
+      <div class="raster">
+        <div class="karte"><span class="tag">GUT MACHBAR</span><h3>Fotorealistisch</h3><p>Die sichere Seite der Modelle. Der Stil bleibt von selbst stabil. Anspruchsvoll sind hier Gesichter, Hände und feines Schauspiel.</p></div>
+        <div class="karte"><span class="tag">GUT MACHBAR</span><h3>3D-Animation</h3><p>Der Look bekannter Animationsfilme ist in den Trainingsdaten stark vertreten. Figuren bleiben meist gut wiedererkennbar.</p></div>
+        <div class="karte"><span class="tag">MACHBAR</span><h3>Zeichentrick</h3><p>Funktioniert, wenn der Stil in jedem Prompt steht und jeder Shot von einem gezeichneten Standbild startet. Sonst droht der Rückfall ins Foto.</p></div>
+        <div class="karte"><span class="tag">AUFWENDIG</span><h3>Stop-Motion</h3><p>Lebt von echtem Material, Fingerabdrücken und ruckelnder Bewegung. Videomodelle glätten genau das. Glaubwürdig über mehrere Clips gelingt es in sechs Stunden kaum.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Häufige Fragen</div>
+      <h2>Kurz beantwortet</h2>
+      <details class="faq" open>
+        <summary><span class="faq-q">Kann ich einen ganz eigenen Stil erfinden?</span><span class="faq-icon">+</span></summary>
+        <p>Ja. Beschreiben Sie ihn so konkret wie möglich: Material, Strich, Farben, Licht. Ein Referenzbild hilft mehr als jedes Adjektiv. Je weiter der Stil von dem entfernt ist, was das Modell kennt, desto mehr Versuche braucht es.</p>
+      </details>
+      <details class="faq">
+        <summary><span class="faq-q">Warum sieht dieselbe Figur in jedem Bild etwas anders aus?</span><span class="faq-icon">+</span></summary>
+        <p>Weil jedes Bild neu entsteht. Das Modell erinnert sich nicht an das vorige. Deshalb arbeiten wir mit Character Sheets als Referenz und mit einem festen Figuren-Satz, der in jedem Prompt gleich lautet.</p>
+      </details>
+      <details class="faq">
+        <summary><span class="faq-q">Darf ich den Namen eines Künstlers oder Studios als Stil angeben?</span><span class="faq-icon">+</span></summary>
+        <p>Besser nicht. Viele Generatoren lehnen solche Prompts ab, und rechtlich ist es heikel. Beschreiben Sie stattdessen die Merkmale des Stils: Linienführung, Farbpalette, Licht, Material.</p>
+      </details>
+      <details class="faq">
+        <summary><span class="faq-q">Warum keine echten Personen oder bekannten Figuren?</span><span class="faq-icon">+</span></summary>
+        <p>Die Bild- und Videogeneratoren blockieren Prominente, Marken und geschützte Figuren. Das führt zu vielen fehlgeschlagenen Versuchen. Erfundene Figuren mit ähnlichem Typ funktionieren zuverlässig.</p>
+      </details>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Zurück zum Film</h2>
+        <p>Die nächste Frage wartet auf dem Handy.</p>
+        <p style="margin-top:22px"><a class="btn weiss" href="/">Zur Abstimmung →</a></p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

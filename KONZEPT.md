@@ -19,6 +19,8 @@ Das Tool erzeugt selbst keine Bilder und keine Videos. Es liefert Fragen, Entsch
 
 Live läuft das Tool unter `https://clarenced13.sg-host.com`.
 
+Dazu kommt die Seite `/stile`: Sie erklärt, warum nicht jedes KI-Modell jeden Bildstil gleich gut trifft und wie der Stil über alle Clips gehalten wird. Sie ist von der Handy-Seite und der Regie-Ansicht aus verlinkt. Die Gestaltung folgt dem design4real-Styleguide.
+
 ## Die zehn Schritte
 
 Der Ablauf ist fest vorgegeben. Der Workshopleiter kann jederzeit zu einem anderen Schritt springen.
