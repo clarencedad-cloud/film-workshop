@@ -35,6 +35,7 @@ const SCHRITTE = [
 // Je Schritt: Soll-Endzeit, Auftrag für „Prompts für diesen Schritt“ und die Liste der Slots.
 // Slot: id, titel, art, pflicht (Standard: ja), hinweis (Vorgabe für Claude).
 // Mit frage + optionen ist ein Slot fest und braucht Claude nicht.
+// schwer: Antworten, die den Rahmen des Workshops sprengen, mit Begründung. Sie bleiben wählbar, sind aber gekennzeichnet.
 // Art ideen: Die Gruppe schlägt zuerst selbst vor; Claude liefert Antworten nur auf Knopfdruck (hilfe).
 // je = Slot wiederholt sich je Figur, Schauplatz oder Shot; N in der id wird zur Nummer.
 
@@ -47,13 +48,19 @@ const KATALOG = [
   { soll: '10:35', danach: 'Fasse die Idee des Films in zwei bis drei Sätzen auf Deutsch zusammen (werkzeug "Text").', slots: [
     { id: 'genre', titel: 'Genre', art: A, hinweis: 'nur das Genre, kein Inhalt',
       frage: 'Welches Genre bekommt der Film?', optionen: ['Komödie', 'Drama', 'Grusel', 'Science-Fiction', 'Abenteuer', 'Krimi', 'Fantasy', 'Märchen'],
-      tipp: 'Nur das Genre. Die Idee dazu kommt gleich von der Gruppe.' },
+      tipp: 'Nur das Genre. Die Idee dazu kommt gleich von der Gruppe.',
+      schwer: {
+        Drama: 'Lebt von Gefühlen und feinem Schauspiel. Mimik und Blicke gelingen den Videogeneratoren selten glaubwürdig.',
+        Krimi: 'Braucht viel Handlung, Dialog und Hinweise. Das passt kaum in 6–8 Shots.',
+      } },
     { id: 'tonfall', titel: 'Tonfall', art: A, hinweis: 'nur der Tonfall, kein Inhalt',
       frage: 'Welchen Tonfall bekommt der Film?', optionen: ['Ernst', 'Komisch', 'Unheimlich', 'Poetisch', 'Spannend', 'Rührend'],
-      tipp: 'Nur der Tonfall. Inhalt kommt danach.' },
+      tipp: 'Nur der Tonfall. Inhalt kommt danach.',
+      schwer: { Rührend: 'Rührung entsteht über Schauspiel und Timing. Beides ist mit Videogeneratoren schwer zu steuern.' } },
     { id: 'bildstil', titel: 'Bildstil', art: A, hinweis: 'fotorealistisch / 3D-Animation / Zeichentrick / Stop-Motion',
       frage: 'Welchen Bildstil bekommt der Film?', optionen: ['Fotorealistisch', '3D-Animation', 'Zeichentrick', 'Stop-Motion'],
-      tipp: 'Der Bildstil gilt für alle Bilder und Clips, bis in Schritt 6 der Look-Satz steht.' },
+      tipp: 'Der Bildstil gilt für alle Bilder und Clips, bis in Schritt 6 der Look-Satz steht.',
+      schwer: { 'Stop-Motion': 'Eine glaubwürdige Stop-Motion-Optik bleibt über mehrere Clips selten stabil. In sechs Stunden kaum zu schaffen.' } },
     { id: 'format', titel: 'Format', art: L, hinweis: '16:9 oder 9:16',
       frage: 'Welches Format hat der Film?', optionen: ['16:9 Querformat', '9:16 Hochformat'],
       tipp: 'Das Format gilt für alle Bilder und Clips. Später wechseln heißt alles neu erzeugen.' },
@@ -71,7 +78,8 @@ const KATALOG = [
   { soll: '11:10', danach: 'Schreibe je Figur den Figuren-Satz (bausteine) und dazu eine kurze deutsche Figurenbeschreibung (werkzeug "Text").', slots: [
     { id: 'figurenzahl', titel: 'Anzahl der Figuren', art: L, hinweis: 'max. 2 Hauptfiguren + 1 Nebenfigur',
       frage: 'Wie viele Figuren spielen mit?', optionen: ['1 Hauptfigur', '2 Hauptfiguren', '1 Hauptfigur + 1 Nebenfigur', '2 Hauptfiguren + 1 Nebenfigur'],
-      tipp: 'Weniger Figuren bleiben über alle Clips leichter gleich.' },
+      tipp: 'Weniger Figuren bleiben über alle Clips leichter gleich.',
+      schwer: { '2 Hauptfiguren + 1 Nebenfigur': 'Drei Figuren in allen Clips gleich zu halten kostet viel Zeit und viele Fehlversuche.' } },
     { je: 'figur', id: 'figurN_rolle', titel: 'Rolle', art:I, hinweis: 'Rolle dieser Figur in der Geschichte' },
     { je: 'figur', id: 'figurN_aussehen', titel: 'Aussehen', art:I, hinweis: 'Alter, Körperbau, Haare als fertige Kombinationen' },
     { je: 'figur', id: 'figurN_outfit', titel: 'Outfit', art:I, hinweis: 'ein Outfit für den ganzen Film' },
@@ -166,6 +174,13 @@ HARTE GRENZEN DES FILMS
 - Biete nie Antworten an, die diese Grenzen sprengen. Kommt so ein Wunsch aus der
   Gruppe, nenne im Hinweis den Grund und eine machbare Alternative.
 
+KEINE ECHTEN PERSONEN
+- Keine real existierenden Personen, Prominenten, Marken oder urheberrechtlich geschützten
+  Figuren. Die Bild- und Videogeneratoren lehnen solche Anfragen ab, das kostet viele Fehlversuche.
+- Biete so etwas nie an und sortiere es beim Bündeln aus.
+- Steht in der Film-Bibel bereits eine echte Person oder bekannte Figur, sage das im Hinweis
+  und schlage eine erfundene Figur mit ähnlichem Typ vor.
+
 HINWEIS AN DEN WORKSHOPLEITER
 - Höchstens 2 Sätze: was jetzt praktisch zu tun ist und worauf zu achten ist.
 - Wenn eine Entscheidung ein typisches Risiko hat (z. B. Hände, Text im Bild,
@@ -187,6 +202,11 @@ Drei Bausteine schreibst du genau einmal und verwendest sie danach wörtlich wie
 Bausteine sind englisch und so geschrieben, dass sie sich in jeden Prompt einsetzen lassen.
 Welche Bausteine fehlen, steht im Auftrag; nur diese gibst du im Feld bausteine aus.
 Vorhandene Bausteine stehen im Kontext; setze sie Wort für Wort ein und ändere sie nie.
+
+KEINE ECHTEN PERSONEN
+Nenne in keinem Prompt eine real existierende Person, einen Prominenten, eine Marke oder eine
+geschützte Figur; die Generatoren lehnen das ab. Steht so etwas in der Film-Bibel, beschreibe
+stattdessen eine erfundene Figur mit ähnlichem Typ, ohne den Namen zu nennen.
 
 AUFBAU JEDES VIDEOPROMPTS, FESTE REIHENFOLGE
 1. Einstellungsgröße und Kamera
@@ -240,6 +260,7 @@ const Entwurf = z.object({
 });
 const Buendel = z.object({
   optionen: z.array(z.string()).describe('3–4 zusammengefasste Vorschläge, je höchstens 40 Zeichen'),
+  aussortiert: z.string().describe('Ein Satz an den Workshopleiter: was aussortiert wurde und warum (z. B. echte Personen). Leer, wenn nichts aussortiert wurde.'),
 });
 const Prompts = z.object({
   bausteine: z.array(z.object({
@@ -311,6 +332,8 @@ const anwesend = () => {
   return n;
 };
 const okId = (c) => typeof c === 'string' && /^[a-z0-9-]{8,40}$/i.test(c);
+// Begründungen für aufwendige Antworten eines Slots im aktuellen Schritt
+const schwerVon = (id) => slotsVon(S.schritt).find((x) => x.id === id)?.schwer ?? {};
 const okSlot = (s) => (typeof s === 'string' && /^[a-z0-9_]{1,40}$/.test(s) ? s : undefined);
 const kurz = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -482,7 +505,7 @@ app.get('/api/state', (req) => {
     const n = r.offen ? null : zaehlen(r);
     runde = {
       id: r.id, art: r.art, frage: r.frage, offen: r.offen,
-      optionen: r.optionen.map((o) => ({ id: o.id, text: o.text, n: n ? n[o.id] : undefined })),
+      optionen: r.optionen.map((o) => ({ id: o.id, text: o.text, schwer: Boolean(o.schwer), n: n ? n[o.id] : undefined })),
       meine: r.stimmen[c] ?? null,
       meineIdeen: r.ideen.filter((i) => i.c === c).map((i) => i.text),
       gewinner: r.gewinner ?? null, antwort: r.antwort ?? null,
@@ -566,9 +589,11 @@ app.post('/api/regie/runde', (req) => {
   const optionen = (Array.isArray(req.body?.optionen) ? req.body.optionen : []).map((t) => kurz(t, 100)).filter(Boolean).slice(0, 8);
   if (!frage) throw fehler(400, 'Die Frage fehlt.');
   if (art === 'abstimmung' && optionen.length < 2) throw fehler(400, 'Eine Abstimmung braucht mindestens zwei Antworten.');
+  const slot = okSlot(req.body?.slot);
+  const schwer = slot ? schwerVon(slot) : {};
   S.runde = {
-    id: randomUUID(), art, frage, offen: true, schritt: S.schritt, slot: okSlot(req.body?.slot),
-    optionen: art === 'abstimmung' ? optionen.map((text, i) => ({ id: `o${i}`, text })) : [],
+    id: randomUUID(), art, frage, offen: true, schritt: S.schritt, slot,
+    optionen: art === 'abstimmung' ? optionen.map((text, i) => ({ id: `o${i}`, text, ...(schwer[text] ? { schwer: schwer[text] } : {}) })) : [],
     stimmen: {}, ideen: [],
   };
   sichern();
@@ -643,7 +668,7 @@ app.post('/api/regie/vorschlag', async (req) => {
   const hilfe = s.art === I && Boolean(req.body?.hilfe);
   const art = hilfe ? A : s.art;
   const basis = { slot: s.id, titel: s.titel, art, hilfe, pflicht: istPflicht(s), prompts: Boolean(s.prompts), neuerPrompt: s.neuerPrompt ?? null };
-  if (s.optionen) return { ...basis, fest: true, hinweis: s.tipp, frage: s.frage, optionen: s.optionen };
+  if (s.optionen) return { ...basis, fest: true, hinweis: s.tipp, frage: s.frage, optionen: s.optionen, schwer: s.schwer ?? {} };
 
   const auftrag = `${kontext()}
 
@@ -675,7 +700,7 @@ Frage an die Gruppe: ${r.frage}
 Vorschläge der Teilnehmenden (eine Zeile je Vorschlag):
 ${r.ideen.map((i) => `- ${i.text}`).join('\n')}
 
-Bündle die Vorschläge zu drei bis vier klar verschiedenen Optionen für eine Abstimmung. Erhalte den Wortlaut der Teilnehmenden möglichst; nicht Machbares, Unpassendes und Beleidigendes sortierst du aus.`);
+Bündle die Vorschläge zu drei bis vier klar verschiedenen Optionen für eine Abstimmung. Erhalte den Wortlaut der Teilnehmenden möglichst; nicht Machbares, Unpassendes, Beleidigendes sowie echte Personen, Prominente, Marken und geschützte Figuren sortierst du aus.`);
 });
 
 app.post('/api/regie/prompts', async (req) => {

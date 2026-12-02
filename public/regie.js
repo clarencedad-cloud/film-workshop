@@ -40,7 +40,7 @@ function balken(r) {
   return `<div class="balken">${r.optionen.map((o) => `
     <div class="zeile ${r.gewinner === o.id ? 'sieger' : ''}">
       <i style="width:${(o.n / max) * 100}%"></i>
-      <span>${h(o.text)}</span>
+      <span>${h(o.text)}${o.schwer ? ` <em class="warn" title="${h(o.schwer)}">⚠ aufwendig</em>` : ''}</span>
       <span><b>${o.n}</b>${r.offen ? ` <button class="klein" data-act="nimm" data-id="${o.id}">übernehmen</button>` : ''}</span>
     </div>`).join('')}</div>`;
 }
@@ -79,7 +79,8 @@ function zeichne() {
     } else {
       const wahl = vor.art === 'ideen'
         ? '<p class="leise" style="margin-top:8px">Die Gruppe tippt eigene Vorschläge, Claude bündelt sie danach. Kommt nichts, liefert Claude auf Knopfdruck Vorschläge.</p>'
-        : `<div class="wahl">${vor.optionen.map((o, i) => `<button data-act="direkt" data-i="${i}" title="Ohne Abstimmung übernehmen">${h(o)}</button>`).join('')}</div>`;
+        : `<div class="wahl">${vor.optionen.map((o, i) => `<button data-act="direkt" data-i="${i}" title="Ohne Abstimmung übernehmen">${h(o)}${vor.schwer?.[o] ? ' <em class="warn">⚠ aufwendig</em>' : ''}</button>`).join('')}</div>
+          ${Object.entries(vor.schwer ?? {}).map(([o, grund]) => `<p class="warnung"><b>⚠ ${h(o)}:</b> ${h(grund)}</p>`).join('')}`;
       b = `${kopfteil}<h1>${h(vor.frage)}</h1>${wahl}
         <div class="fuss"><span class="leise">${vor.art === 'abstimmung' ? 'Antwort anklicken übernimmt sie ohne Abstimmung' : vor.art === 'leiter' ? 'Antwort anklicken oder unten einsprechen' : ''}</span><span class="platz"></span>
         ${vor.neuerPrompt ? `<button data-act="korrektur">Claude: neuer Prompt für Shot ${vor.neuerPrompt.shot}</button>` : vor.prompts ? promptKnopf : ''}
@@ -96,11 +97,13 @@ function zeichne() {
       <div class="fuss"><button class="haupt" data-act="vorschlag">Nächste Frage</button></div>`;
   } else if (r.offen && r.art === 'abstimmung') {
     b = `${kopf}<h1>${h(r.frage)}</h1>${balken(r)}
+      ${r.optionen.filter((o) => o.schwer).map((o) => `<p class="warnung"><b>⚠ ${h(o.text)}:</b> ${h(o.schwer)}</p>`).join('')}
       <div class="fuss"><span class="leise">${r.stimmen} von ${S.teilnehmer} haben abgestimmt</span><span class="platz"></span>
       <button data-act="verwerfen">Verwerfen</button><button class="haupt" data-act="beenden">Beenden – Mehrheit gewinnt</button></div>`;
   } else if (r.offen) {
     b = `${kopf}<h1>${h(r.frage)}</h1>
       <div class="ideen">${r.ideen.map((i) => `<button data-act="idee" data-text="${h(i.text)}" title="Direkt übernehmen">${h(i.text)}</button>`).join('') || '<span class="leise">Noch keine Ideen …</span>'}</div>
+      <p class="warnung"><b>⚠ Keine echten Personen, Promis oder bekannten Figuren:</b> Die Generatoren lehnen sie ab, das kostet viele Fehlversuche. Solche Ideen nicht übernehmen.</p>
       <div class="fuss"><span class="leise">${r.ideen.length} Ideen · anklicken übernimmt eine direkt</span><span class="platz"></span>
       <button data-act="verwerfen">Verwerfen</button>${r.slot ? '<button data-act="hilfe">Claude: Vorschläge</button>' : ''}<button class="haupt" data-act="buendeln" ${r.ideen.length ? '' : 'disabled'}>Claude: zu Abstimmung bündeln</button></div>`;
   }
@@ -244,7 +247,7 @@ const aktionen = {
     const n = S.stand.naechster;
     await api('schliessen', { verwerfen: true });
     vorFehler = '';
-    vor = { hinweis: 'Claude hat die Ideen der Gruppe gebündelt. Jetzt darüber abstimmen lassen.', art: 'abstimmung', frage, optionen: v.optionen,
+    vor = { hinweis: `Claude hat die Ideen der Gruppe gebündelt. Jetzt darüber abstimmen lassen.${v.aussortiert ? ` Aussortiert: ${v.aussortiert}` : ''}`, art: 'abstimmung', frage, optionen: v.optionen,
       slot, frei: !slot, titel: slot && slot === n?.id ? n.titel : '', pflicht: slot && slot === n?.id ? n.pflicht : true };
   }),
   manuell: async () => {

@@ -122,3 +122,8 @@ input[type=checkbox] { width: auto; accent-color: var(--akzent); }
 #schritte button.an small { color: inherit; }
 .zeilen { margin: 8px 0 0; padding-left: 1.6em; display: grid; gap: 8px; font-size: 1.1rem; }
 .eintrag div { white-space: pre-line; }
+
+/* Antworten, die den Rahmen des Workshops sprengen */
+.warn { color: #ffb020; font-style: normal; font-size: .75em; font-weight: 600; white-space: nowrap; }
+small.warn { display: block; margin-top: 4px; white-space: normal; }
+.warnung { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #ffb020; background: rgba(255,176,32,.08); font-size: .9rem; }

@@ -21,12 +21,12 @@ function zeichne() {
   let html;
   if (r?.offen && r.art === 'abstimmung') {
     html = `<h1>${h(r.frage)}</h1>
-      <div class="wahl">${r.optionen.map((o) => `<button data-opt="${o.id}" class="${r.meine === o.id ? 'an' : ''}">${h(o.text)}</button>`).join('')}</div>
+      <div class="wahl">${r.optionen.map((o) => `<button data-opt="${o.id}" class="${r.meine === o.id ? 'an' : ''}">${h(o.text)}${o.schwer ? '<small class="warn">⚠ aufwendig, im Workshop kaum zu schaffen</small>' : ''}</button>`).join('')}</div>
       <p class="leise" style="margin-top:12px">${r.meine ? 'Stimme gezählt. Du kannst noch wechseln, bis die Regie schließt.' : 'Tippe auf deine Wahl.'}</p>`;
   } else if (r?.offen) {
     const voll = r.meineIdeen.length >= 3;
     html = `<h1>${h(r.frage)}</h1>
-      ${voll ? '<p class="leise">Danke, das waren deine drei Ideen.</p>' : `<form id="idee"><input name="text" maxlength="120" placeholder="Deine Idee …" autocomplete="off" required><button class="haupt">Abschicken</button></form>`}
+      ${voll ? '<p class="leise">Danke, das waren deine drei Ideen.</p>' : `<form id="idee"><input name="text" maxlength="120" placeholder="Deine Idee …" autocomplete="off" required><button class="haupt">Abschicken</button></form><p class="leise">Bitte keine echten Personen, Promis oder bekannten Figuren. Die KI-Generatoren lehnen sie ab.</p>`}
       ${hinweis ? `<p class="fehler">${h(hinweis)}</p>` : ''}
       ${r.meineIdeen.length ? `<ul class="liste">${r.meineIdeen.map((t) => `<li>${h(t)}</li>`).join('')}</ul>` : ''}`;
   } else {
