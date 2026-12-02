@@ -38,7 +38,7 @@ Der Ablauf ist fest vorgegeben. Der Workshopleiter kann jederzeit zu einem ander
 
 Die Regie-Ansicht führt selbst. Der Workshopleiter muss keine Fragen formulieren.
 
-1. Jeder Schritt hat einen festen Katalog von Entscheidungen (Slots). Das Tool nimmt die nächste offene Entscheidung, Claude formuliert dazu nur noch die Frage, drei bis vier Antworten und einen kurzen Hinweis an den Workshopleiter. Feste Fragen wie Format, Tageszeit oder „Variante 1 / 2 / 3“ kommen ohne Claude.
+1. Jeder Schritt hat einen festen Katalog von Entscheidungen (Slots). Das Tool nimmt die nächste offene Entscheidung, Claude formuliert dazu nur noch die Frage, drei bis vier Antworten und einen kurzen Hinweis an den Workshopleiter. Feste Fragen wie Genre, Tonfall, Format, Tageszeit oder „Variante 1 / 2 / 3“ kommen ohne Claude und ohne inhaltliche Vorgabe. Inhaltsfragen (Handlung, Figuren, Orte, Eröffnung, Schlussbild) gehen zuerst als Ideenrunde an die Gruppe; Antworten von Claude gibt es nur über den Knopf „Claude: Vorschläge“, wenn von der Gruppe nichts kommt.
 2. Der Workshopleiter wählt einen von vier Wegen:
    - **Auf die Handys schicken:** Die Gruppe stimmt ab, die Balken laufen live auf dem Beamer.
    - **Antwort anklicken:** Die Antwort gilt sofort, ohne Abstimmung.

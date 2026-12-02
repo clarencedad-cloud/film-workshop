@@ -35,6 +35,7 @@ const SCHRITTE = [
 // Je Schritt: Soll-Endzeit, Auftrag für „Prompts für diesen Schritt“ und die Liste der Slots.
 // Slot: id, titel, art, pflicht (Standard: ja), hinweis (Vorgabe für Claude).
 // Mit frage + optionen ist ein Slot fest und braucht Claude nicht.
+// Art ideen: Die Gruppe schlägt zuerst selbst vor; Claude liefert Antworten nur auf Knopfdruck (hilfe).
 // je = Slot wiederholt sich je Figur, Schauplatz oder Shot; N in der id wird zur Nummer.
 
 const A = 'abstimmung', I = 'ideen', L = 'leiter';
@@ -44,8 +45,12 @@ const BILDER = 'Zuerst die Prompts erzeugen, drei Varianten generieren und auf d
 
 const KATALOG = [
   { soll: '10:35', danach: 'Fasse die Idee des Films in zwei bis drei Sätzen auf Deutsch zusammen (werkzeug "Text").', slots: [
-    { id: 'genre', titel: 'Genre', art: A, hinweis: '4 klar verschiedene Genres' },
-    { id: 'tonfall', titel: 'Tonfall', art: A, hinweis: 'z. B. ernst / komisch / unheimlich / poetisch' },
+    { id: 'genre', titel: 'Genre', art: A, hinweis: 'nur das Genre, kein Inhalt',
+      frage: 'Welches Genre bekommt der Film?', optionen: ['Komödie', 'Drama', 'Grusel', 'Science-Fiction', 'Abenteuer', 'Krimi', 'Fantasy', 'Märchen'],
+      tipp: 'Nur das Genre. Die Idee dazu kommt gleich von der Gruppe.' },
+    { id: 'tonfall', titel: 'Tonfall', art: A, hinweis: 'nur der Tonfall, kein Inhalt',
+      frage: 'Welchen Tonfall bekommt der Film?', optionen: ['Ernst', 'Komisch', 'Unheimlich', 'Poetisch', 'Spannend', 'Rührend'],
+      tipp: 'Nur der Tonfall. Inhalt kommt danach.' },
     { id: 'bildstil', titel: 'Bildstil', art: A, hinweis: 'fotorealistisch / 3D-Animation / Zeichentrick / Stop-Motion',
       frage: 'Welchen Bildstil bekommt der Film?', optionen: ['Fotorealistisch', '3D-Animation', 'Zeichentrick', 'Stop-Motion'],
       tipp: 'Der Bildstil gilt für alle Bilder und Clips, bis in Schritt 6 der Look-Satz steht.' },
@@ -58,18 +63,18 @@ const KATALOG = [
       tipp: 'Die Länge ist fest. Ein Klick bestätigt sie.' },
   ] },
   { soll: '10:55', danach: 'Schreibe die Logline und die Handlung in drei Sätzen auf Deutsch (werkzeug "Text").', slots: [
-    { id: 'ziel', titel: 'Ziel der Hauptfigur', art: A, hinweis: 'Was will die Hauptfigur?' },
-    { id: 'hindernis', titel: 'Hindernis', art: A, hinweis: 'Was steht im Weg?' },
+    { id: 'ziel', titel: 'Ziel der Hauptfigur', art:I, hinweis: 'Was will die Hauptfigur?' },
+    { id: 'hindernis', titel: 'Hindernis', art:I, hinweis: 'Was steht im Weg?' },
     { id: 'wendepunkt', titel: 'Wendepunkt', art: I, hinweis: 'Was kippt die Lage?' },
-    { id: 'schluss', titel: 'Schluss', art: A, hinweis: 'Pointe / letztes Bild' },
+    { id: 'schluss', titel: 'Schluss', art:I, hinweis: 'Pointe / letztes Bild' },
   ] },
   { soll: '11:10', danach: 'Schreibe je Figur den Figuren-Satz (bausteine) und dazu eine kurze deutsche Figurenbeschreibung (werkzeug "Text").', slots: [
     { id: 'figurenzahl', titel: 'Anzahl der Figuren', art: L, hinweis: 'max. 2 Hauptfiguren + 1 Nebenfigur',
       frage: 'Wie viele Figuren spielen mit?', optionen: ['1 Hauptfigur', '2 Hauptfiguren', '1 Hauptfigur + 1 Nebenfigur', '2 Hauptfiguren + 1 Nebenfigur'],
       tipp: 'Weniger Figuren bleiben über alle Clips leichter gleich.' },
-    { je: 'figur', id: 'figurN_rolle', titel: 'Rolle', art: A, hinweis: 'Rolle dieser Figur in der Geschichte' },
-    { je: 'figur', id: 'figurN_aussehen', titel: 'Aussehen', art: A, hinweis: 'Alter, Körperbau, Haare als fertige Kombinationen' },
-    { je: 'figur', id: 'figurN_outfit', titel: 'Outfit', art: A, hinweis: 'ein Outfit für den ganzen Film' },
+    { je: 'figur', id: 'figurN_rolle', titel: 'Rolle', art:I, hinweis: 'Rolle dieser Figur in der Geschichte' },
+    { je: 'figur', id: 'figurN_aussehen', titel: 'Aussehen', art:I, hinweis: 'Alter, Körperbau, Haare als fertige Kombinationen' },
+    { je: 'figur', id: 'figurN_outfit', titel: 'Outfit', art:I, hinweis: 'ein Outfit für den ganzen Film' },
     { je: 'figur', id: 'figurN_merkmal', titel: 'Erkennungsmerkmal', art: I, hinweis: 'ein Erkennungsmerkmal' },
     { je: 'figur', id: 'figurN_name', titel: 'Name', art: I, pflicht: false, hinweis: 'Name der Figur' },
   ] },
@@ -81,7 +86,7 @@ const KATALOG = [
     { id: 'ortezahl', titel: 'Anzahl der Schauplätze', art: L, hinweis: 'max. 2',
       frage: 'Wie viele Schauplätze hat der Film?', optionen: ['1 Schauplatz', '2 Schauplätze'],
       tipp: 'Jeder Schauplatz kostet Zeit für Bilder. Für 30–60 Sekunden reichen ein bis zwei.' },
-    { je: 'ort', id: 'ortN_ort', titel: 'Ort', art: A, hinweis: 'konkreter Ort' },
+    { je: 'ort', id: 'ortN_ort', titel: 'Ort', art:I, hinweis: 'konkreter Ort' },
     { je: 'ort', id: 'ortN_epoche', titel: 'Epoche', art: A, pflicht: false, hinweis: 'Epoche, nur wenn sie sich nicht aus Genre und Ort ergibt' },
     { je: 'ort', id: 'ortN_requisiten', titel: 'Requisiten', art: I, hinweis: '2–3 Objekte' },
     { je: 'ort', id: 'ortN_tageszeit', titel: 'Tageszeit', art: A, hinweis: 'Morgen / Mittag / Abenddämmerung / Nacht',
@@ -98,8 +103,8 @@ const KATALOG = [
   { soll: '14:00', danach: 'Schreibe je Shot einen Bildprompt für den First Frame, bei First+Last Frame auch für den Last Frame.', slots: [
     { id: 'shotlist', titel: 'Shotlist', art: L, hinweis: 'Vorschlag übernehmen oder per Sprache korrigieren',
       entwurf: 'Schreibe die komplette Shotlist auf einmal: 6–8 Shots, je 4–8 Sekunden, zusammen 30–60 Sekunden. Eine Zeile je Shot in diesem Aufbau: „Shot 1 – Schauplatz – Figuren – Handlung – Einstellungsgröße – Kamerabewegung – Ton/Dialog – Dauer“. Je Shot eine Handlung und eine Kamerabewegung.' },
-    { id: 'eroeffnung', titel: 'Eröffnung', art: A, hinweis: '3 Varianten für Shot 1' },
-    { id: 'schlussbild', titel: 'Schlussbild', art: A, hinweis: '3 Varianten für den letzten Shot' },
+    { id: 'eroeffnung', titel: 'Eröffnung', art:I, hinweis: '3 Varianten für Shot 1' },
+    { id: 'schlussbild', titel: 'Schlussbild', art:I, hinweis: '3 Varianten für den letzten Shot' },
     { id: 'steuerung', titel: 'Steuerung je Shot', art: L, hinweis: 'je Shot: First Frame (Standard) / First+Last Frame / Referenz / Videoreferenz',
       entwurf: 'Lege je Shot die Steuerungsart fest, eine Zeile je Shot: „Shot 1 – First Frame – kurzer Grund“. Standard ist First Frame. First+Last Frame, Referenz oder Videoreferenz nur, wenn der Shot es braucht. Halte dich an die Shotlist; Eröffnung und Schlussbild gelten in der zuletzt entschiedenen Fassung.' },
   ] },
@@ -140,7 +145,9 @@ REGELN FÜR FRAGEN
 
 REGELN FÜR ANTWORTEN (Art: abstimmung)
 - Genau 3 oder 4 Antworten, je höchstens 40 Zeichen.
-- Jede Antwort ist ein fertiges, bildhaftes Angebot, das man sich sofort vorstellen kann.
+- Geht es um eine reine Auswahl (z. B. Epoche, Farbwelt, Licht, Kameralook, Musik), ist jede
+  Antwort nur der Begriff, ohne Handlungsidee und ohne Inhalt.
+- Geht es um Inhalt (Handlung, Figur, Ort), ist jede Antwort ein fertiges, bildhaftes Angebot.
 - Die Antworten schließen sich aus und unterscheiden sich deutlich.
 - Jede Antwort muss mit Videogeneratoren machbar sein und zu allen bisherigen
   Entscheidungen passen.
@@ -556,7 +563,7 @@ app.post('/api/regie/schritt', (req) => {
 app.post('/api/regie/runde', (req) => {
   const art = req.body?.art === 'ideen' ? 'ideen' : 'abstimmung';
   const frage = kurz(req.body?.frage, 200);
-  const optionen = (Array.isArray(req.body?.optionen) ? req.body.optionen : []).map((t) => kurz(t, 100)).filter(Boolean).slice(0, 6);
+  const optionen = (Array.isArray(req.body?.optionen) ? req.body.optionen : []).map((t) => kurz(t, 100)).filter(Boolean).slice(0, 8);
   if (!frage) throw fehler(400, 'Die Frage fehlt.');
   if (art === 'abstimmung' && optionen.length < 2) throw fehler(400, 'Eine Abstimmung braucht mindestens zwei Antworten.');
   S.runde = {
@@ -632,7 +639,10 @@ app.post('/api/regie/vorschlag', async (req) => {
   if (!s) throw fehler(409, 'In diesem Schritt ist alles entschieden.');
   const wunsch = kurz(req.body?.wunsch, 500);
   const vorher = (Array.isArray(req.body?.alt) ? req.body.alt : []).map((t) => kurz(t, 300)).filter(Boolean).slice(0, 10);
-  const basis = { slot: s.id, titel: s.titel, art: s.art, pflicht: istPflicht(s), prompts: Boolean(s.prompts), neuerPrompt: s.neuerPrompt ?? null };
+  // Ideen-Slots: erst fragt das Tool die Gruppe; mit hilfe liefert Claude Antworten zur Abstimmung
+  const hilfe = s.art === I && Boolean(req.body?.hilfe);
+  const art = hilfe ? A : s.art;
+  const basis = { slot: s.id, titel: s.titel, art, hilfe, pflicht: istPflicht(s), prompts: Boolean(s.prompts), neuerPrompt: s.neuerPrompt ?? null };
   if (s.optionen) return { ...basis, fest: true, hinweis: s.tipp, frage: s.frage, optionen: s.optionen };
 
   const auftrag = `${kontext()}
@@ -640,7 +650,7 @@ app.post('/api/regie/vorschlag', async (req) => {
 Zu füllender Slot:
 - id: ${s.id}
 - Titel: ${s.titel}
-- Art: ${s.art}${s.art === L ? ' (wie abstimmung, aber der Workshopleiter entscheidet allein)' : ''}
+- Art: ${art}${art === L ? ' (wie abstimmung, aber der Workshopleiter entscheidet allein)' : ''}
 - Vorgabe: ${s.hinweis}
 ${wunsch ? `\nWunsch des Workshopleiters: ${wunsch}\n` : ''}`;
 
@@ -651,8 +661,8 @@ ${vorher.length ? `\nBisheriger Entwurf:\n${vorher.join('\n')}\n\nÜberarbeite i
     return { ...basis, entwurf: true, hinweis: out.hinweis, zeilen: out.zeilen.map((t) => kurz(t, 300)).filter(Boolean).slice(0, 10) };
   }
   const out = await frag(Vorschlag, `${auftrag}
-${vorher.length ? `Bleibe bei diesem Slot, biete aber andere Antworten an als diese:\n${vorher.map((t) => `- ${t}`).join('\n')}\n\n` : ''}Formuliere die Frage${s.art === I ? '' : ' und die Antworten'} zu genau diesem Slot.${s.art === I ? '' : ' Zähle nach: Keine Antwort hat mehr als 40 Zeichen, Leerzeichen mitgezählt; kürze lieber auf 35.'}`);
-  return { ...basis, hinweis: out.hinweis, frage: kurz(out.frage, 200), optionen: s.art === I ? [] : out.optionen.map((t) => kurz(t, 100)).filter(Boolean).slice(0, 4) };
+${vorher.length ? `Bleibe bei diesem Slot, biete aber andere Antworten an als diese:\n${vorher.map((t) => `- ${t}`).join('\n')}\n\n` : ''}Formuliere die Frage${art === I ? '' : ' und die Antworten'} zu genau diesem Slot.${art === I ? '' : ' Zähle nach: Keine Antwort hat mehr als 40 Zeichen, Leerzeichen mitgezählt; kürze lieber auf 35.'}`);
+  return { ...basis, hinweis: out.hinweis, frage: kurz(out.frage, 200), optionen: art === I ? [] : out.optionen.map((t) => kurz(t, 100)).filter(Boolean).slice(0, 4) };
 });
 
 app.post('/api/regie/buendeln', async () => {

@@ -78,14 +78,14 @@ function zeichne() {
         <button data-act="vorschlag">Neu schreiben</button><button class="haupt" data-act="uebernehmen">Übernehmen</button></div>`;
     } else {
       const wahl = vor.art === 'ideen'
-        ? '<p class="leise" style="margin-top:8px">Die Gruppe tippt freie Vorschläge, Claude bündelt sie danach.</p>'
+        ? '<p class="leise" style="margin-top:8px">Die Gruppe tippt eigene Vorschläge, Claude bündelt sie danach. Kommt nichts, liefert Claude auf Knopfdruck Vorschläge.</p>'
         : `<div class="wahl">${vor.optionen.map((o, i) => `<button data-act="direkt" data-i="${i}" title="Ohne Abstimmung übernehmen">${h(o)}</button>`).join('')}</div>`;
       b = `${kopfteil}<h1>${h(vor.frage)}</h1>${wahl}
         <div class="fuss"><span class="leise">${vor.art === 'abstimmung' ? 'Antwort anklicken übernimmt sie ohne Abstimmung' : vor.art === 'leiter' ? 'Antwort anklicken oder unten einsprechen' : ''}</span><span class="platz"></span>
         ${vor.neuerPrompt ? `<button data-act="korrektur">Claude: neuer Prompt für Shot ${vor.neuerPrompt.shot}</button>` : vor.prompts ? promptKnopf : ''}
         ${vor.pflicht === false ? '<button data-act="ueberspringen">Überspringen</button>' : ''}
         ${vor.art === 'leiter' ? '' : '<button data-act="bearbeiten">Bearbeiten</button>'}
-        ${vor.fest ? '' : '<button data-act="vorschlag">Andere Antworten</button>'}
+        ${vor.fest ? '' : vor.art === 'ideen' ? '<button data-act="hilfe">Claude: Vorschläge</button><button data-act="vorschlag">Andere Frage</button>' : '<button data-act="vorschlag">Andere Antworten</button>'}
         ${vor.art === 'leiter' ? '' : '<button class="haupt" data-act="senden">Auf die Handys schicken</button>'}</div>`;
     }
   } else if (!r?.offen && !st.naechster) {
@@ -102,7 +102,7 @@ function zeichne() {
     b = `${kopf}<h1>${h(r.frage)}</h1>
       <div class="ideen">${r.ideen.map((i) => `<button data-act="idee" data-text="${h(i.text)}" title="Direkt übernehmen">${h(i.text)}</button>`).join('') || '<span class="leise">Noch keine Ideen …</span>'}</div>
       <div class="fuss"><span class="leise">${r.ideen.length} Ideen · anklicken übernimmt eine direkt</span><span class="platz"></span>
-      <button data-act="verwerfen">Verwerfen</button><button class="haupt" data-act="buendeln" ${r.ideen.length ? '' : 'disabled'}>Claude: zu Abstimmung bündeln</button></div>`;
+      <button data-act="verwerfen">Verwerfen</button>${r.slot ? '<button data-act="hilfe">Claude: Vorschläge</button>' : ''}<button class="haupt" data-act="buendeln" ${r.ideen.length ? '' : 'disabled'}>Claude: zu Abstimmung bündeln</button></div>`;
   }
   set('#buehne', b);
 
@@ -122,11 +122,11 @@ async function lade() {
   if (fuehrung && S.stand.naechster && !S.runde?.offen && !vor && !laedt && !vorFehler) holeVorschlag('');
 }
 
-async function holeVorschlag(wunsch, vorher = []) {
+async function holeVorschlag(wunsch, vorher = [], hilfe = false) {
   if (laedt) return;
   laedt = true; vorFehler = ''; vor = null;
   zeichne();
-  try { vor = await api('vorschlag', { wunsch, alt: vorher }); } catch (e) { vorFehler = e.message === 'PIN' ? '' : e.message; }
+  try { vor = await api('vorschlag', { wunsch, alt: vorher, hilfe }); } catch (e) { vorFehler = e.message === 'PIN' ? '' : e.message; }
   laedt = false;
   zeichne();
 }
@@ -203,7 +203,14 @@ const aktionen = {
     const vorher = vor?.zeilen ?? vor?.optionen ?? [];
     const wunsch = $('#frei').value.trim();
     $('#frei').value = '';
-    holeVorschlag(wunsch, vorher);
+    holeVorschlag(wunsch, vorher, Boolean(vor?.hilfe));
+  },
+  // Die Gruppe hat keine Idee: Claude liefert Antworten zur Abstimmung für denselben Slot
+  hilfe: async () => {
+    const wunsch = $('#frei').value.trim();
+    $('#frei').value = '';
+    if (S.runde?.offen) { laedt = true; try { await api('schliessen', { verwerfen: true }); } finally { laedt = false; } }
+    holeVorschlag(wunsch, [], true);
   },
   senden: async () => { await api('runde', { art: vor.art, frage: vor.frage, optionen: vor.optionen, slot: vor.slot }); verwirf(); },
   direkt: async (el) => { await api('entscheidung', { frage: vor.frage, antwort: vor.optionen[Number(el.dataset.i)], slot: vor.slot }); verwirf(); },
