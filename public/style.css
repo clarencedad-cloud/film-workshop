@@ -223,3 +223,18 @@ details.faq[open] .faq-q { color: var(--brand-plum); }
   .cta { padding: 40px 28px; }
   .glas { padding: 26px 24px; }
 }
+
+/* Erklärseiten: Verweise auf Bühne und Handy, Themenleiste */
+.erklaer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; font-size: .9rem; }
+.erklaer span { color: var(--leise); font-weight: 600; }
+.erklaer a { background: var(--surface-pink); color: var(--brand-plum); border-radius: 999px; padding: 6px 14px; transition: background .2s, color .2s; }
+.erklaer a:hover { background: var(--brand-magenta); color: #fff; }
+.handy footer.erklaer { justify-content: center; margin: 0; }
+.themen { display: flex; gap: 4px; flex: 1; justify-content: center; }
+.themen a { padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #3A3646; white-space: nowrap; }
+.themen a:hover, .themen a.an { background: var(--surface-pink); color: var(--brand-magenta); }
+@media (max-width: 860px) {
+  .kopf { height: auto; padding: 10px 0; }
+  .kopf .wrap { flex-wrap: wrap; }
+  .themen { order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; }
+}

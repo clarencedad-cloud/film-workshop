@@ -57,6 +57,7 @@ function zeichne() {
   const st = S.stand;
   const jetzt = uhr();
   const kopf = `<p class="ziel"><b>Schritt ${S.schritt + 1}: ${h(schritt.name)}</b> – ${h(schritt.ziel)}</p>
+    ${schritt.erklaer?.length ? `<p class="erklaer"><span>Erklärt:</span>${schritt.erklaer.map((e) => `<a href="${e.href}" target="_blank">${h(e.titel)} →</a>`).join('')}</p>` : ''}
     <p class="stand"><span>${st.fertig ? `Alle ${st.gesamt} Entscheidungen getroffen ✓` : `Entscheidung ${Math.min(st.gefuellt + 1, st.gesamt)} von ${st.gesamt}`}</span>
     <span class="${jetzt > schritt.soll ? 'ueber' : ''}">Soll-Ende ${schritt.soll} · jetzt ${jetzt}</span></p>`;
   const e = S.entscheidungen.at(-1);

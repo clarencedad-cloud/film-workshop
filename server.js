@@ -31,6 +31,17 @@ const SCHRITTE = [
   { name: 'Ton & Schnitt', ziel: 'Musik, Stimme und Titel festlegen und die Clips zum fertigen Film schneiden.' },
 ];
 
+// ---------- Erklärseiten ----------
+// Je Schritt die Seiten, die auf der Bühne und auf dem Handy verlinkt werden.
+const SEITEN = {
+  stile: { href: '/stile', titel: 'Bildstile' },
+  sheets: { href: '/character-sheets', titel: 'Character Sheets' },
+  kamera: { href: '/kamera', titel: 'Shotlist und Kamera' },
+  steuerung: { href: '/steuerung', titel: 'Steuerung der Shots' },
+};
+const ERKLAER = [['stile'], [], ['sheets'], ['sheets', 'stile'], ['stile'], ['stile'], ['kamera', 'steuerung'], ['steuerung'], ['steuerung'], []];
+const erklaer = (i) => (ERKLAER[i] ?? []).map((k) => SEITEN[k]);
+
 // ---------- Slot-Katalog ----------
 // Je Schritt: Soll-Endzeit, Auftrag für „Prompts für diesen Schritt“ und die Liste der Slots.
 // Slot: id, titel, art, pflicht (Standard: ja), hinweis (Vorgabe für Claude).
@@ -59,7 +70,7 @@ const KATALOG = [
       schwer: { Rührend: 'Rührung entsteht über Schauspiel und Timing. Beides ist mit Videogeneratoren schwer zu steuern.' } },
     { id: 'bildstil', titel: 'Bildstil', art: A, hinweis: 'fotorealistisch / 3D-Animation / Zeichentrick / Stop-Motion',
       frage: 'Welchen Bildstil bekommt der Film?', optionen: ['Fotorealistisch', '3D-Animation', 'Zeichentrick', 'Stop-Motion'],
-      tipp: 'Der Bildstil gilt für alle Bilder und Clips, bis in Schritt 6 der Look-Satz steht. Warum nicht jeder Stil gleich gut gelingt, erklärt die Seite „Bildstile“ (Link links unter dem QR-Code).',
+      tipp: 'Der Bildstil gilt für alle Bilder und Clips, bis in Schritt 6 der Look-Satz steht. Warum nicht jeder Stil gleich gut gelingt, erklärt die Seite „Bildstile“ (Knopf oben auf der Bühne).',
       schwer: { 'Stop-Motion': 'Eine glaubwürdige Stop-Motion-Optik bleibt über mehrere Clips selten stabil. In sechs Stunden kaum zu schaffen.' } },
     { id: 'format', titel: 'Format', art: L, hinweis: '16:9 oder 9:16',
       frage: 'Welches Format hat der Film?', optionen: ['16:9 Querformat', '9:16 Hochformat'],
@@ -487,6 +498,7 @@ app.addHook('onSend', async (req, reply) => {
 await app.register(fastifyStatic, { root: join(DIR, 'public') });
 app.get('/regie', (req, reply) => reply.sendFile('regie.html'));
 app.get('/stile', (req, reply) => reply.sendFile('stile.html'));
+for (const seite of ['character-sheets', 'kamera', 'steuerung']) app.get(`/${seite}`, (req, reply) => reply.sendFile(`${seite}.html`));
 
 const adresse = (req) => (process.env.PUBLIC_URL || `${req.protocol}://${req.host}`).replace(/\/+$/, '');
 
@@ -514,7 +526,7 @@ app.get('/api/state', (req) => {
   }
   return {
     titel: S.titel,
-    schritt: S.schritt, schritte: SCHRITTE.length, schrittName: SCHRITTE[S.schritt].name,
+    schritt: S.schritt, schritte: SCHRITTE.length, schrittName: SCHRITTE[S.schritt].name, erklaer: erklaer(S.schritt),
     runde,
     entscheidungen: S.entscheidungen.map((e) => ({ frage: e.frage, antwort: e.antwort })),
   };
@@ -561,7 +573,7 @@ app.get('/api/regie/state', (req) => {
   const r = S.runde;
   return {
     titel: S.titel, schritt: S.schritt,
-    schritte: SCHRITTE.map((s, i) => ({ ...s, soll: KATALOG[i].soll })),
+    schritte: SCHRITTE.map((s, i) => ({ ...s, soll: KATALOG[i].soll, erklaer: erklaer(i) })),
     stand: stand(),
     entscheidungen: S.entscheidungen, prompts: S.prompts,
     runde: r && {

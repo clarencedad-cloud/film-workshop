@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steuerung der Shots – Film-Workshop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="seite">
+  <header class="kopf">
+    <div class="wrap">
+      <span class="logo">Film-Workshop</span>
+      <nav class="themen"><a href="/stile">Bildstile</a><a href="/character-sheets">Character Sheets</a><a href="/kamera">Kamera</a><a href="/steuerung" class="an">Steuerung</a></nav>
+      <a class="btn klein" href="/">Zur Abstimmung →</a>
+    </div>
+  </header>
+
+  <div class="held">
+    <div class="wrap">
+      <div class="glas">
+        <div class="badge"><i></i>SCHRITT 7 BIS 9</div>
+        <h1>Steuerung: womit ein Shot <span>startet</span></h1>
+        <p class="lead">Ein Videogenerator lässt sich auf mehrere Arten führen: nur mit Text, mit einem Startbild, mit Start- und Endbild oder mit Referenzen. Je mehr wir vorgeben, desto weniger muss das Modell raten.</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Grundidee</div>
+      <h2>Bilder steuern genauer als Worte</h2>
+      <p>Ein Prompt beschreibt, was passieren soll. Wie die Figur aussieht, wo sie steht und welches Licht herrscht, lässt sich in Worten nur ungefähr sagen. Ein Bild legt das alles auf einmal fest.</p>
+      <p>Deshalb erzeugen wir zuerst Standbilder und lassen daraus die Clips entstehen. Der Text beschreibt dann nur noch die Bewegung: was die Figur tut und was die Kamera macht.</p>
+    </div>
+  </section>
+
+  <section class="getoent">
+    <div class="wrap">
+      <div class="eyebrow">Die vier Arten</div>
+      <h2>Welche Steuerung für welchen Shot</h2>
+      <div class="raster" style="grid-template-columns:repeat(2,1fr)">
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3" y="5" width="12" height="14" rx="2"/><path d="M15 12h6M18 9l3 3-3 3"/></svg></div>
+          <span class="tag">STANDARD</span>
+          <h3>First Frame</h3>
+          <p>Ein Standbild ist das erste Bild des Clips, der Generator setzt es in Bewegung. Figur, Ort und Stil stehen damit fest. Das ist unser Normalfall und passt für die meisten Shots.</p>
+        </div>
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="2" y="6" width="7" height="12" rx="1.500"/><rect x="15" y="6" width="7" height="12" rx="1.500"/><path d="M10 12h4"/></svg></div>
+          <span class="tag">FÜR GEZIELTE ABLÄUFE</span>
+          <h3>First + Last Frame</h3>
+          <p>Wir geben das erste und das letzte Bild vor, der Generator füllt die Bewegung dazwischen. Sinnvoll, wenn der Shot an einer bestimmten Stelle enden muss: Die Tür ist offen, das Licht brennt. Braucht zwei passende Bilder.</p>
+        </div>
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M17 8h4M19 6v4"/></svg></div>
+          <span class="tag">FÜR NEUE BLICKWINKEL</span>
+          <h3>Referenz</h3>
+          <p>Statt eines Startbilds bekommt der Generator das Character Sheet und ein Bild des Schauplatzes und baut daraus eine neue Ansicht. Gut, wenn es für den Blickwinkel kein Standbild gibt. Die Bildgestaltung ist weniger genau.</p>
+        </div>
+        <div class="karte">
+          <div class="kachel"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg></div>
+          <span class="tag">AUFWENDIG</span>
+          <h3>Videoreferenz</h3>
+          <p>Ein vorhandenes Video gibt die Bewegung vor, zum Beispiel eine selbst gefilmte Geste. Sehr genau, braucht aber passendes Ausgangsmaterial. Im Workshop nur in Ausnahmen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dunkel">
+    <div class="wrap">
+      <div class="eyebrow">Vom Entwurf zum fertigen Clip</div>
+      <h2>Zwei Durchgänge: erst schnell, dann schön</h2>
+      <ol>
+        <li><b>First Frame erzeugen.</b> Je Shot ein Standbild aus Character Sheet, Schauplatzbild und Look-Satz.</li>
+        <li><b>Entwurf mit LTX.</b> LTX läuft lokal auf unserer Grafikkarte und liefert in kurzer Zeit einen Clip. So sehen wir, ob Handlung und Kamera funktionieren, ohne Credits zu verbrauchen.</li>
+        <li><b>Abstimmen: Behalten, Nochmal oder Streichen.</b> Bei „Nochmal“ benennen wir genau einen Fehler. Claude ändert im neuen Prompt nur diesen Punkt. Höchstens drei Versuche je Shot.</li>
+        <li><b>Auswahl für das Finale.</b> Nur die Shots, die als Entwurf funktionieren, werden final gerechnet.</li>
+        <li><b>Finaler Clip mit Seedance.</b> Derselbe Shot in hoher Qualität. Höchstens zwei Versuche, denn jeder Durchlauf kostet Credits und Zeit.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Wenn ein Clip nicht stimmt</div>
+      <h2>Immer nur eine Sache ändern</h2>
+      <p>Wer nach einem misslungenen Clip den ganzen Prompt umschreibt, weiß danach nicht, was geholfen hat, und bekommt neue Fehler dazu. Wir benennen deshalb einen einzigen Punkt und lassen alles andere wörtlich stehen.</p>
+      <div class="raster">
+        <div class="karte"><span class="tag">FIGUR</span><h3>Figur sieht anders aus</h3><p>Meist fehlt die Referenz oder der Figuren-Satz ist nicht wörtlich im Prompt. Zuerst das Startbild prüfen.</p></div>
+        <div class="karte"><span class="tag">BEWEGUNG</span><h3>Falsche Bewegung</h3><p>Die Handlung einfacher und kürzer beschreiben. Ein Verb pro Shot.</p></div>
+        <div class="karte"><span class="tag">KAMERA</span><h3>Kamera macht etwas anderes</h3><p>Eine einzige, klar benannte Bewegung verwenden oder auf stehende Kamera wechseln.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="getoent">
+    <div class="wrap">
+      <div class="eyebrow">Häufige Fragen</div>
+      <h2>Kurz beantwortet</h2>
+      <details class="faq" open>
+        <summary><span class="faq-q">Warum nicht einfach nur Text eingeben?</span><span class="faq-icon">+</span></summary>
+        <p>Für einen einzelnen Clip geht das. In einem Film mit mehreren Shots sieht die Figur dann jedes Mal anders aus, und der Stil wechselt. Das Startbild hält beides fest.</p>
+      </details>
+      <details class="faq">
+        <summary><span class="faq-q">Warum zwei verschiedene Generatoren?</span><span class="faq-icon">+</span></summary>
+        <p>LTX ist schnell und kostet nichts, weil es lokal läuft. Seedance liefert die bessere Bildqualität, braucht aber Credits und länger. Fehler finden wir deshalb im Entwurf, nicht im Finale.</p>
+      </details>
+      <details class="faq">
+        <summary><span class="faq-q">Was tun, wenn ein Shot nach drei Versuchen nicht gelingt?</span><span class="faq-icon">+</span></summary>
+        <p>Streichen oder vereinfachen. Ein Film mit sechs guten Shots ist besser als einer mit acht, von denen zwei nicht passen.</p>
+      </details>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Zurück zum Film</h2>
+        <p>Die nächste Frage wartet auf dem Handy.</p>
+        <p style="margin-top:22px"><a class="btn weiss" href="/">Zur Abstimmung →</a></p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

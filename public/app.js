@@ -17,6 +17,8 @@ function zeichne() {
   const r = S.runde;
   $('#titel').textContent = S.titel;
   $('#schritt').textContent = `Schritt ${S.schritt + 1}/${S.schritte} · ${S.schrittName}`;
+  const links = (S.erklaer ?? []).map((e) => `<a href="${e.href}">${h(e.titel)} →</a>`).join('');
+  if ($('#erklaer').dataset.html !== links) { $('#erklaer').dataset.html = links; $('#erklaer').innerHTML = links ? `<span class="leise">Erklärt:</span> ${links}` : ''; }
 
   let html;
   if (r?.offen && r.art === 'abstimmung') {
